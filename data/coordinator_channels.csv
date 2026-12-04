@@ -1,0 +1,3 @@
+# Which channel a coordinator belongs to.  The system learns it from the FTF / OLD COORD reports;
+# use this file only for a brand-new coordinator (or to correct one).
+# Format:  coordinator , FTF    or    coordinator , OLD        (lines starting with # are ignored)

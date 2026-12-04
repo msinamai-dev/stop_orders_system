@@ -1,0 +1,14 @@
+# Province of a coordinator.  The system takes it from the collection records automatically;
+# use this file for coordinators it could not find there (or to correct one).
+# Format:  coordinator , province      (lines starting with # are ignored, blank province = ignored)
+GEORGINA GAVANGA,
+DAISON VINTI,
+KARUVA,
+KASHIRI,
+FORGET MUTEYAUNGA,
+LYDIA CHIGOVA,
+CALEB NJERASI,
+CLIFFORD CHIPFUYA,
+CHIPO NYANDO,
+RUKATSA WILBROD,
+TINASHE MAMHANDA,

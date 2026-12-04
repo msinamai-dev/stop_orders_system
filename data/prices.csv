@@ -1,0 +1,9 @@
+# Prices per bale.  ONE LINE PER PRICE CHANGE - when a price changes, add a new line with the date it starts.
+# The line in force on a day is the latest one dated on or before that day, so past days keep their old price.
+#
+#   from_date , old hessian , new hessian , paper
+#
+# The total charged per bale is read from the AMOUNT on your stop orders; these prices tell the system which
+# lines are OLD or NEW hessian and how each amount splits into hessian and paper.
+from_date,old_hessian,new_hessian,paper
+01-03-2026,3.50,4.00,1.35

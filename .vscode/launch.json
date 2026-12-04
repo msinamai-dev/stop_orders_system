@@ -1,0 +1,53 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Stop Orders - form",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Stop Orders - terminal menu",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "cli"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Build dashboard",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "dashboard"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Export the 3 documents",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "export"
+      ],
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Breakdowns - all creditors",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/main.py",
+      "args": [
+        "breakdown",
+        "all"
+      ],
+      "console": "integratedTerminal"
+    }
+  ]
+}

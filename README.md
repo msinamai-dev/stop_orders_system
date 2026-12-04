@@ -1,108 +1,290 @@
-# Stop Orders system
+Stop Orders Management System
 
-Checks and captures stop-order bales for the **FTF** and **OLD COORD** coordinators, writes updated
-copies of your three documents, makes a breakdown per creditor number and builds an Excel dashboard of
-**captured, hanging and recovery** (hessians and paper separated, by province and week).
-The files in the `data` folder are never changed.
+A desktop application for managing stop orders, recording bale collections, tracking outstanding balances, and generating Excel reports for FTF and OLD COORD operations.
 
-## 1. Set up in VS Code (Windows, one time)
+The system provides a central workflow for processing collections, monitoring recoveries, and analysing outstanding bales by creditor, coordinator, province, and week.
 
-1. Unzip, then in VS Code: **File > Open Folder** and choose `stop_orders_system`.
-2. Open a terminal (**Terminal > New Terminal**) and run:
-   ```
+Features
+
+- Stop Order Processing – Import and manage daily stop-order records.
+- Collection Tracking – Record bale collections and maintain outstanding balances.
+- Capture Validation – Check available bales before processing a collection.
+- Coordinator Management – Automatically classify coordinators into FTF and OLD COORD reporting groups.
+- Excel Reporting – Export updated operational reports and creditor breakdowns.
+- Analytics Dashboard – Monitor captured, outstanding, and recovered bales across provinces and reporting periods.
+- Price Management – Track hessian and paper prices, including historical price changes.
+- Data Validation – Identify inconsistencies, missing information, and duplicate capture attempts.
+- Audit Trail – Maintain a record of collection transactions and support corrections through undo functionality.
+
+Technology Stack
+
+- Python 3.10+
+- Tkinter
+- OpenPyXL
+- Microsoft Excel-compatible workbooks
+- CSV-based configuration and transaction records
+
+Installation
+
+Requirements
+
+- Windows
+- Python 3.10 or later
+- Visual Studio Code (recommended)
+
+Setup
+
+1. Clone the repository:
+   
+   git clone <repository-url>
+cd stop_orders_system
+
+2. Create a virtual environment:
+   
    python -m venv .venv
+
+3. Activate the environment:
+   
    .venv\Scripts\activate
-   .venv\Scripts\python.exe -m pip install -r requirements.txt
-   ```
-   Then choose the `.venv` interpreter (`Ctrl+Shift+P` > *Python: Select Interpreter*).
-3. Press **F5** and pick **Stop Orders - form** (or run `python main.py`).
 
-## 2. Every day
+4. Install dependencies:
+   
+   pip install -r requirements.txt
 
-**Morning - the stop orders.** Add the day's stop-order sheet to `STOP ORDERS DOC.xlsx` (sheet named with the date,
-e.g. `08-04-2026`) and press **Reload files** (or *Add documents...* if you have a new copy of the file).
-For every stop-order day that has no sheet yet in the FTF / OLD COORD report, the system **makes that day's sheet
-automatically**: same layout as the latest day, the same date, and only the coordinators that belong there
-(an FTF coordinator's lines go to the FTF report, an OLD coordinator's lines to the OLD COORD report; the same grower is
-never listed twice). An empty tab with that date (like the empty `02-04-2026` in the FTF file) is filled in.
-The new sheets are written when you press **Export the 3 documents**, and the lines can be checked and captured straight away.
-*Bales delivered* is pre-filled with the stop-order bales - correct it with the receipts when you collect them.
-Which channel a coordinator belongs to is learned from the reports; for a brand-new coordinator add one line to
-`data\coordinator_channels.csv` (`NAME,FTF` or `NAME,OLD`).
+5. Launch the application:
+   
+   python main.py
 
-**After the sale - the receipts.** Type **Creditor number**, **Grower number**, **Number of bales** (date is today) and press **CHECK**.
+Alternatively, open the project in VS Code and run it using the configured launch profile.
 
-| You see | Meaning |
-|---|---|
-| green **DONE** | The grower's bales were found over all days from day one to today (e.g. 4 on one day + 6 on another + ...). |
-| green **DONE - 2 captured, 5 LEFT** | Only part was captured. The rest stays **LEFT** and the next capture **starts from it**. |
-| red **NOT FOUND** | The grower is not in the FTF / OLD COORD reports, or fewer bales were found than you typed (the message says how many). Nothing is captured. |
-| blue **ALREADY CAPTURED** | Everything delivered by this grower is already captured. |
-| purple **ALREADY ENTERED** | The same creditor + grower + bales was already captured today - a grower is never repeated twice. |
+Application Workflow
 
-When it says DONE, press **CAPTURE & SAVE** (oldest day first).  **Undo last capture** removes a mistake.
+1. Import Stop Orders
 
-## 3. The buttons at the bottom
+Add the latest stop-order workbook to the "data" directory or import it through the application.
 
-* **Export the 3 documents** - writes `STOP ORDERS DOC.xlsx`, `FTF report (2).xlsx` and `OLD COORDreport.xlsx`
-  into `output` with **the same names as in `data`**:
-  * STOP ORDERS: every captured line is highlighted **yellow**; two columns *CAPTURED (system)* and *LEFT (system)* are
-    added. Part captured (7 brought, 2 captured): the line is yellow and LEFT (5) is orange.
-  * FTF / OLD COORD: *CAPTURED STOP ORDERS* is completed (green = fully, orange = part), a *LEFT TO CAPTURE* column is
-    added and every line with bales left is highlighted.
-* **Build Excel dashboard** - `output\DASHBOARD.xlsx`.
-* **Breakdown for this creditor** - `output\breakdowns\BREAKDOWN <creditor> - <coordinator>.xlsx` (summary, by grower,
-  by day, every line, every stop order). **Breakdowns for ALL creditors** makes one for every creditor number.
-* **Add documents...** - pick Excel files; they are copied into `data` (same names) and read straight away.
-* **Open data folder / Open output folder / Reload files** - *Reload* re-reads whatever is in `data` now and lists
-  the file it is using for each document.
+Daily records are identified using worksheet dates. The application reads the available reports and identifies the relevant coordinators and collection records.
 
-### Adding new documents
-The system recognises a document by **what is inside it** (not its name): STOP ORDERS sheets, FTF report sheets, OLD COORD
-report sheets, collection records.  Drop a newer file into `data` (or use *Add documents...*) and press *Reload*;
-**for each kind the newest file is used**.  Keep the old file name if you want the output to keep the same name.
-The output name is always the data file's name.
+When a reporting date is missing from the FTF or OLD COORD workbooks, the system can create the corresponding worksheet using the existing report layout.
 
-## 4. The dashboard (`output\DASHBOARD.xlsx`)
+Coordinator classification is maintained through:
 
-* **DASHBOARD** - totals, **hessians vs paper**, **old vs new hessian**, the prices found on the stop orders,
-  top 10 hanging growers, **province by week** (yellow *Show* cell: DELIVERED / CAPTURED / HANGING) and charts.
-* **BY PROVINCE** - every province with totals and week-by-week tables (delivered, captured, hanging, overall).
-* **PRICES** (the price list and every price found on the stop orders), **BY COORDINATOR** (with creditor #, province, hessian/paper $ and the hessians/paper counts from the collection
-  records), **BY DAY**, **LEDGER** (one line per grower), **HANGING**, **EXCEPTIONS**, **NOTES**.
+"data/coordinator_channels.csv"
 
-Weeks start on Monday.  A coordinator's **province** is taken from the collection records; any that are missing show as
-UNASSIGNED - type them into `data\coordinator_provinces.csv` (they are listed on the EXCEPTIONS sheet).
+Example:
 
-## 5. How the numbers work
+NAME,CHANNEL
+Coordinator A,FTF
+Coordinator B,OLD
 
-* **Delivered** = bales on the FTF / OLD COORD report lines.  **Captured** = the *CAPTURED STOP ORDERS* column plus
-  what you capture in the form.  **Hanging (LEFT)** = delivered - captured, line by line.
-* **Recovery $** = captured bales x price per bale.  Each bale is 1 hessian + 1 paper.
-* **The price per bale is read from your stop orders**: AMOUNT divided by NO. OF BALES on the stop-order lines of the same
-  grower and day (nothing is taken from the program settings). It is shown on the dashboard (*PRICES ON THE STOP ORDERS*)
-  and on the **PRICES** sheet.
-* **`data\prices.csv`** - one line per price change: `from_date, old hessian, new hessian, paper`. It tells the system which
-  lines are **old** or **new** hessian (the price the amount is closest to) and gives the paper price, so each amount splits
-  into hessian and paper. **When a price changes, add a line with the date it starts** (for example
-  `01-05-2026,3.80,4.30,1.40`) and press Reload: days before that date keep their old price, nothing from the past changes.
-* The **creditor number** identifies the coordinator (from the STOP ORDERS file).  If the grower is listed under another
-  coordinator you get a warning, but the check still runs.
-* Coordinator spellings (GARIKAI / GARIKAYI MAVHUNGA ...) are joined automatically; fix any mistake in
-  `data\coordinator_aliases.csv`.
-* Every capture is stored in `state\entries_log.csv` (it is not shown on the dashboard).  If you replace your files by the
-  exported copies nothing is counted twice.  After adding new documents, Reload tells you if a saved capture no longer
-  matches a line.
+2. Validate Collections
 
-## 6. Things to know
+After receiving collection receipts, enter:
 
-* Lines made from the stop orders are marked *made from stop orders* on the DELIVERIES sheet and named in the dashboard
-  heading, because their delivered bales are the stop-order bales until you confirm them with the receipts.
-* An exported copy can be used as your new data file straight away (the system also works out simple formulas such as
-  `=25+12`, which Python-saved files do not store results for). Do not run the export into the `data` folder.
-* Hidden sheets, scratch `Sheet5`, and coordinator detail tabs (e.g. PATRICK MBEVE, ZVIITO) are ignored.
-* The sheet date is read from the sheet name; MTRADE sheets use the date in their title.
-* Lines that look wrong (bad grower number, captured > delivered, fractional bales) are listed on EXCEPTIONS.
-* Terminal alternative: `python main.py cli`, or one-liners such as `python main.py capture 149 197332 24`,
-  `python main.py breakdown 149`, `python main.py breakdown all`, `python main.py export`, `python main.py add "C:\path\file.xlsx"`.
-* Needs Python 3.10+ and `openpyxl` only; the form uses tkinter (included with Python on Windows).
+- Creditor number
+- Grower number
+- Number of bales collected
+
+The system checks collection availability across the reporting history.
+
+Status| Description
+DONE| The requested collection can be fully captured.
+PARTIAL| Some bales are available, with the remainder staying outstanding.
+NOT FOUND| The requested collection cannot be validated.
+ALREADY CAPTURED| The grower's available bales have already been captured.
+DUPLICATE| The same collection has already been entered for the day.
+
+Collections are processed against the oldest outstanding records first.
+
+The application also supports undoing the most recent capture.
+
+3. Export Reports
+
+The export function generates updated copies of the source workbooks in the "output" directory.
+
+The exported reports include:
+
+- Updated capture totals
+- Outstanding bale balances
+- Collection status highlighting
+- Additional system tracking columns
+- Automatically generated daily worksheets
+
+Original files stored in "data" remain unchanged.
+
+4. Generate Creditor Breakdowns
+
+The system generates detailed Excel breakdowns for individual creditors or all creditors.
+
+Each breakdown contains:
+
+- Summary
+- Grower-level details
+- Daily collection records
+- Transaction history
+- Stop-order information
+
+Files are stored in:
+
+"output/breakdowns/"
+
+5. Build the Analytics Dashboard
+
+The dashboard provides operational and financial insights into collection activity.
+
+Worksheet| Description
+DASHBOARD| Key metrics, charts, recovery totals, and outstanding collections
+BY PROVINCE| Provincial summaries and weekly comparisons
+PRICES| Historical pricing and prices extracted from stop orders
+BY COORDINATOR| Creditor, coordinator, province, pricing, and collection details
+BY DAY| Daily collection performance
+LEDGER| Grower-level collection balances
+HANGING| Outstanding collections
+EXCEPTIONS| Data validation issues and missing information
+NOTES| Supporting reporting information
+
+Dashboard Metrics
+
+The dashboard tracks:
+
+- Delivered bales
+- Captured bales
+- Outstanding bales
+- Recovery amounts
+- Hessian and paper breakdowns
+- Old and new hessian classifications
+- Provincial collection performance
+- Weekly capture trends
+- Top outstanding growers
+
+Weekly reporting begins on Monday.
+
+The dashboard supports filtering provincial weekly results by delivered, captured, or outstanding bales.
+
+Pricing and Recovery Calculations
+
+Recovery amounts are calculated using the prices identified from the stop-order records.
+
+Delivered bales
+
+Total bales recorded in the FTF and OLD COORD reports.
+
+Captured bales
+
+Previously captured quantities plus collections processed through the application.
+
+Outstanding bales
+
+Delivered quantities less captured quantities, calculated at record level.
+
+Recovery amount
+
+Captured bales multiplied by the applicable price per bale.
+
+Each bale represents one hessian and one paper component.
+
+Historical pricing is maintained through:
+
+"data/prices.csv"
+
+Example:
+
+from_date,old_hessian,new_hessian,paper
+01-01-2026,3.80,4.30,1.40
+
+Price changes are applied according to their effective dates, preserving historical pricing for earlier records.
+
+Configuration
+
+The application supports several CSV configuration files.
+
+File| Purpose
+"coordinator_channels.csv"| Assign coordinators to reporting channels
+"coordinator_provinces.csv"| Maintain coordinator province information
+"coordinator_aliases.csv"| Standardise coordinator names
+"prices.csv"| Configure effective pricing periods
+
+Missing coordinator provinces and other data inconsistencies are reported through the dashboard's exception sheet.
+
+Data Management
+
+The application separates source data, generated reports, and persistent transaction records.
+
+stop_orders_system/
+├── data/
+│   ├── STOP ORDERS DOC.xlsx
+│   ├── FTF report.xlsx
+│   ├── OLD COORD report.xlsx
+│   ├── coordinator_channels.csv
+│   ├── coordinator_provinces.csv
+│   ├── coordinator_aliases.csv
+│   └── prices.csv
+├── output/
+│   ├── DASHBOARD.xlsx
+│   └── breakdowns/
+├── state/
+│   └── entries_log.csv
+├── main.py
+├── requirements.txt
+└── README.md
+
+The original source documents are preserved. Exported workbooks are generated separately, reducing the risk of accidental changes to source records.
+
+Capture history is maintained independently, allowing the system to identify previously processed transactions and flag discrepancies when updated source documents are loaded.
+
+Command-Line Interface
+
+The application supports command-line operations for common tasks.
+
+python main.py cli
+
+Capture collections:
+
+python main.py capture 149 197332 24
+
+Generate a creditor breakdown:
+
+python main.py breakdown 149
+
+Generate breakdowns for all creditors:
+
+python main.py breakdown all
+
+Export reports:
+
+python main.py export
+
+Import a document:
+
+python main.py add "C:\path\file.xlsx"
+
+Data Validation
+
+The application identifies potential reporting issues, including:
+
+- Invalid grower numbers
+- Captured quantities exceeding delivered quantities
+- Fractional bale quantities
+- Missing coordinator province assignments
+- Duplicate captures
+- Transactions that no longer match updated source records
+
+These issues are listed in the dashboard's EXCEPTIONS worksheet.
+
+Safety and Integrity
+
+- Original source documents are not modified during processing.
+- Exported workbooks are generated in a separate output directory.
+- Capture records are maintained in a persistent transaction log.
+- Previously captured collections are checked to prevent duplicate processing.
+- Historical pricing is retained through effective-date configuration.
+
+Usage
+
+1. Import the latest stop-order and reporting documents.
+2. Reload the source files.
+3. Validate and capture collections.
+4. Export the updated operational reports.
+5. Generate creditor breakdowns when required.
+6. Build the dashboard to review performance and outstanding balances.
+
